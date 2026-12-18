@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0
+//
+// Magisk release APK, preinstalled into the product partition.
+// Downloaded from https://github.com/topjohnwu/Magisk/releases (v31.1,
+// sha256 89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7).
+// The APK is git-ignored; see README.md for the download and checksum.
+//
+// Magisk is GPL-3.0; redistributing the APK inside a ROM build is permitted by
+// its licence. The app is deliberately NOT privileged and NOT a system app in
+// the /system sense: it lives on /product so it behaves like a normal user app
+// and can still self-update and patch images.
+
+android_app_import {
+    name: "Magisk",
+    apk: "Magisk.apk",
+    presigned: true,
+    // targetSdk >= 30 + presigned: keep Magisk's v2 signature intact.
+    preprocessed: true,
+    // Magisk stores its magiskboot/magiskinit payloads as compressed "lib/*.so"
+    // containers; they are not real JNI libraries, so the alignment/JNI checks
+    // in check_prebuilt_presigned_apk.py do not apply.
+    skip_preprocessed_apk_checks: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}

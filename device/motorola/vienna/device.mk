@@ -21,6 +21,13 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
 DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += \
     device/motorola/vienna/vintf/compatibility_matrix.product.xml
 
+# Dual boot with Arch Linux: crDroid's /data stops 128 GB before the end of the
+# userdata partition (fstab.arch, length=). Init and vold pick it over the stock
+# vendor fstab.mt6878 through androidboot.fstab_suffix=arch on the vendor_boot
+# command line; /system/etc is in fs_mgr's search path after /odm and /vendor.
+PRODUCT_COPY_FILES += \
+    device/motorola/vienna/rootdir/etc/fstab.arch:$(TARGET_COPY_OUT_SYSTEM)/etc/fstab.arch
+
 # Exact stock display cutout and status bar dimensions for XT2409-1 RETEU.
 PRODUCT_PACKAGE_OVERLAYS += device/motorola/vienna/overlay
 
@@ -91,6 +98,12 @@ PRODUCT_SYSTEM_PROPERTIES += \
 PRODUCT_PACKAGES += \
     GmsCore \
     FakeStore
+
+# Magisk (official release APK, see magisk/README.md). The preinstalled app does
+# not grant root by itself: root comes from the magisk-patched init_boot image
+# produced by tools/magisk_patch_init_boot.sh.
+PRODUCT_PACKAGES += \
+    Magisk
 
 # Stock system_ext telephony and IMS components extracted from the exact
 # XT2409-1 RETEU firmware. The package list remains a bring-up candidate.

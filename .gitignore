@@ -10,6 +10,7 @@ crdroid17/
 device/motorola/vienna/prebuilts/
 vendor/motorola/vienna/proprietary/
 device/motorola/vienna/microg/*.apk
+device/motorola/vienna/magisk/*.apk
 
 # Built images and ramdisks are derived from Motorola stock firmware and contain
 # proprietary kernel modules, firmware and signing metadata. Never publish them.
