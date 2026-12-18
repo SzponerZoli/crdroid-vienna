@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Refresh the product hashtree descriptor in an existing root vbmeta.
+"""Refresh the product (or, with --partition, another) hashtree descriptor in
+an existing root vbmeta.
 
 The root vbmeta carries the product partition's hashtree digest. Flashing a
 rebuilt product.img without refreshing it makes first-stage init hang. This
@@ -18,7 +19,10 @@ from make_matching_recovery_vbmeta import load_avbtool, parse, TEST_KEY
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=pathlib.Path, help="current root vbmeta")
-    parser.add_argument("--product", required=True, type=pathlib.Path, help="built product.img")
+    parser.add_argument("--product", required=True, type=pathlib.Path,
+                        help="built product.img (or the --partition image)")
+    parser.add_argument("--partition", default="product",
+                        help="hashtree partition to refresh (vendor: a patched stock vendor.img)")
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args()
     if args.out.exists():
@@ -28,18 +32,19 @@ def main():
     _, header, descriptors, _ = parse(avb, args.root)
     _, _, product_descriptors, _ = parse(avb, args.product)
     new_tree = [d for d in product_descriptors
-                if isinstance(d, avb.AvbHashtreeDescriptor) and d.partition_name == "product"]
+                if isinstance(d, avb.AvbHashtreeDescriptor) and d.partition_name == args.partition]
     slots = [i for i, d in enumerate(descriptors)
-             if isinstance(d, avb.AvbHashtreeDescriptor) and d.partition_name == "product"]
+             if isinstance(d, avb.AvbHashtreeDescriptor) and d.partition_name == args.partition]
     if len(new_tree) != 1 or len(slots) != 1:
-        raise ValueError("expected exactly one product hashtree descriptor in each input")
+        raise ValueError(f"expected exactly one {args.partition} hashtree descriptor in each input")
     new_props = {d.key: d.value for d in product_descriptors
                  if isinstance(d, avb.AvbPropertyDescriptor)}
 
     original = [d.encode() for d in descriptors]
     descriptors[slots[0]] = new_tree[0]
     for d in descriptors:
-        if isinstance(d, avb.AvbPropertyDescriptor) and d.key.startswith("com.android.build.product."):
+        if isinstance(d, avb.AvbPropertyDescriptor) and d.key.startswith(
+                f"com.android.build.{args.partition}."):
             d.value = new_props[d.key]
 
     blob = avb.Avb()._generate_vbmeta_blob(

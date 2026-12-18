@@ -74,6 +74,13 @@ def main():
         default="",
         help="text appended to the stock vendor kernel command line (debugging)",
     )
+    parser.add_argument(
+        "--extra-bootconfig",
+        action="append",
+        default=[],
+        help="key=value line added to the (stock: empty) vendor bootconfig, "
+        "e.g. androidboot.fstab_suffix=arch; repeatable",
+    )
     args = parser.parse_args()
     stock = args.stock.resolve(strict=True)
     built = args.built.resolve(strict=True) if args.built else None
@@ -91,6 +98,14 @@ def main():
         if args.extra_cmdline:
             cmdline_index = stock_args.index("--vendor_cmdline") + 1
             stock_args[cmdline_index] = f"{stock_args[cmdline_index]} {args.extra_cmdline}".strip()
+        stock_bootconfig_index = stock_args.index("--vendor_bootconfig") + 1
+        stock_bootconfig = pathlib.Path(stock_args[stock_bootconfig_index]).read_bytes()
+        expected_bootconfig = stock_bootconfig + b"".join(
+            f"{line}\n".encode() for line in args.extra_bootconfig)
+        if args.extra_bootconfig:
+            bootconfig = temp / "bootconfig"
+            bootconfig.write_bytes(expected_bootconfig)
+            stock_args[stock_bootconfig_index] = str(bootconfig)
         if built:
             built_args = unpack(built, temp / "built")
             built_index = recovery_fragment(built_args)
@@ -123,6 +138,8 @@ def main():
                 result_value = pathlib.Path(result_args[result_args.index(flag) + 1]).read_bytes()
                 if stock_value != result_value:
                     raise ValueError(f"stock {flag} changed")
+            if result_value != expected_bootconfig:
+                raise ValueError("vendor bootconfig is not stock plus the requested lines")
             if pathlib.Path(result_args[result_index]).read_bytes() != built_fragment.read_bytes():
                 raise ValueError("recovery ramdisk changed during repack")
             stock_normal = pathlib.Path(stock_args[stock_args.index("--vendor_ramdisk_fragment") + 1])
