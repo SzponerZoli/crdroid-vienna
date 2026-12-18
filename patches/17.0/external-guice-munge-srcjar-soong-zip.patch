@@ -1,0 +1,22 @@
+diff --git a/Android.bp b/Android.bp
+index cbcb468..38430f0 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -81,7 +81,16 @@ genrule {
+     name: "guice_munge_srcjar",
+     out: ["guice_munge.srcjar"],
+     srcs: ["lib/build/munge.jar"],
+-    cmd: "zip -q --temp-path $${TMPDIR:-/tmp} $(in) -O $(out) -d MungeTask.java *.class",
++    tools: ["soong_zip"],
++    // Uses in-tree soong_zip instead of a host `zip`: the previous form relied on
++    // Info-ZIP's `--temp-path ... -O out -d pattern` options, which the build
++    // PATH interposer cannot provide (host `zip` is a bsdtar shim here, and
++    // bsdtar is a disallowed PATH tool). Behaviour is unchanged: copy munge.jar,
++    // dropping MungeTask.java.
++    cmd: "mkdir -p $(genDir)/munge && " +
++        "unzip -q -o $(in) -d $(genDir)/munge && " +
++        "rm -f $(genDir)/munge/MungeTask.java && " +
++        "$(location soong_zip) -o $(out) -C $(genDir)/munge -D $(genDir)/munge",
+ }
+ 
+ genrule {

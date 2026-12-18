@@ -13,8 +13,8 @@ import sys
 
 
 WORKSPACE = pathlib.Path(__file__).resolve().parent.parent
-AVBTOOL = WORKSPACE / "crdroid/external/avb/avbtool.py"
-TEST_KEY = WORKSPACE / "crdroid/external/avb/test/data/testkey_rsa2048.pem"
+AVBTOOL = WORKSPACE / "crdroid17/external/avb/avbtool.py"
+TEST_KEY = WORKSPACE / "crdroid17/external/avb/test/data/testkey_rsa2048.pem"
 
 
 def load_avbtool():

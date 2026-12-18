@@ -15,7 +15,7 @@ import zipfile
 
 WORKSPACE = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = WORKSPACE / "tools/fastboot-package"
-AVBTOOL = WORKSPACE / "crdroid/external/avb/avbtool.py"
+AVBTOOL = WORKSPACE / "crdroid17/external/avb/avbtool.py"
 IMAGES = ("vbmeta", "vendor_boot", "system", "system_ext", "product", "vbmeta_system")
 
 
